@@ -9,10 +9,8 @@
   * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; margin: 0; padding: 0; }
   body { background: #0d1117; color: #c9d1d9; min-height: 100vh; font-size: 16px; }
   
-  /* پس زمینه عکس */
   .hero-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background-image: url('static/a.jpg'); background-size: cover; background-position: center; opacity: 0.4; }
   
-  /* هدر شیشه ای */
   .top-header { position: fixed; top: 1cm; left: 1cm; right: 1cm; height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-radius: 12px; background: rgba(22, 27, 34, 0.8); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(12px); z-index: 100; flex-wrap: wrap; }
   .nav-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .nav-links a, .btn { text-decoration: none; font-size: 14px; font-weight: 700; padding: 8px 16px; border-radius: 8px; color: #c9d1d9; background: rgba(255,255,255,0.05); cursor: pointer; border: none; transition: 0.2s; display: inline-block; }
@@ -44,8 +42,14 @@
   .empty { text-align: center; opacity: 0.6; padding: 20px; }
   label { font-size: 14px; opacity: 0.8; display: block; margin-bottom: 4px; margin-top: 10px; }
   
-  /* باکس نمایش قیمت */
   .price-box { text-align: center; padding: 12px; margin-bottom: 15px; background: rgba(88,166,255,0.1); border: 1px solid rgba(88,166,255,0.3); border-radius: 8px; font-size: 15px; transition: 0.3s; }
+
+  /* استایل برای پیام‌های شناور (Toast) */
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 12px 24px; border-radius: 8px; color: #fff; font-weight: bold; z-index: 1000; opacity: 0; transition: opacity 0.3s, bottom 0.3s; pointer-events: none; }
+  .toast.show { opacity: 1; bottom: 40px; }
+  .toast-success { background: #2ea043; }
+  .toast-info { background: #58a6ff; color: #000; }
+  .toast-error { background: #da3633; }
 </style>
 </head>
 <body>
@@ -68,11 +72,26 @@
     <div class="glass-card" id="page-content"></div>
   </div>
 
+  <!-- المان برای نمایش پیام‌های شناور -->
+  <div id="toast" class="toast"></div>
+
 <script>
   // مدیریت داده‌ها در حافظه مرورگر
   let requests = JSON.parse(localStorage.getItem('requests') || '[]');
   let settings = JSON.parse(localStorage.getItem('settings') || '{"theme":"dark","font":"16"}');
   let isDev = false;
+
+  // تابع برای نمایش پیام (Toast)
+  function showToast(msg, type = 'success') {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className = `toast toast-${type} show`;
+    
+    // پنهان کردن بعد از 3 ثانیه
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 3000);
+  }
 
   // اعمال تنظیمات
   function applySettings() {
@@ -89,14 +108,13 @@
   // محاسبه قیمت بر اساس تعداد کلمات
   function calculatePrice(text) {
     if (!text) return 0;
-    // جدا کردن کلمات با فاصله
     const wordCount = text.trim().split(/\s+/).filter(word => word.length > 0).length;
     
     if (wordCount <= 10) return 30000;
     if (wordCount <= 50) return 100000;
     if (wordCount <= 100) return 200000;
     if (wordCount <= 1000) return 2000000;
-    return 3000000; // 1500 به بالا
+    return 3000000;
   }
 
   // آپدیت نمایش قیمت
@@ -183,6 +201,12 @@
           <option value="20" ${settings.font === '20' ? 'selected' : ''}>خیلی بزرگ</option>
         </select>
         <button class="btn btn-green" onclick="saveSettings()" style="width:100%; padding:12px; margin-top:10px;">ذخیره تنظیمات</button>
+        
+        <hr style="border-color:rgba(255,255,255,0.1); margin:30px 0;">
+        
+        <h2 style="font-size:18px; color:#ff4444; margin-bottom:15px;">منطقه خطر (پاک کردن حافظه)</h2>
+        <p style="font-size:13px; opacity:0.7; margin-bottom:15px;">اگر روی دکمه زیر کلیک کنید، تمام درخواست‌های ذخیره شده در مرورگر شما پاک خواهند شد و قابل بازگشت نیستند.</p>
+        <button class="btn btn-danger" onclick="clearAllStorage()" style="width:100%; padding:12px;">🗑️ پاک کردن تمام درخواست‌ها از حافظه</button>
       `;
     }
     else if (page === 'dev-login') {
@@ -217,11 +241,14 @@
     const address = document.getElementById('req-address').value;
     const details = document.getElementById('req-details').value;
     const date = new Date().toLocaleString('fa-IR');
-    const price = calculatePrice(details); // 👈 محاسبه قیمت
+    const price = calculatePrice(details);
     
     requests.unshift({ title, address, details, status: 'در انتظار', reply: '', date, price });
+    
+    // ذخیره در حافظه
     localStorage.setItem('requests', JSON.stringify(requests));
-    alert('درخواست شما با موفقیت ثبت شد!');
+    
+    showToast('درخواست شما در حافظه ذخیره شد! ✅', 'success');
     showPage('my-req');
   }
 
@@ -231,8 +258,18 @@
     settings.font = document.getElementById('set-font').value;
     localStorage.setItem('settings', JSON.stringify(settings));
     applySettings();
-    alert('تنظیمات ذخیره شد!');
+    showToast('تنظیمات با موفقیت ذخیره شد!', 'info');
     showPage('home');
+  }
+
+  // پاک کردن حافظه (درخواست‌ها)
+  function clearAllStorage() {
+    if (confirm('آیا مطمئن هستید که می‌خواهید تمام درخواست‌ها را پاک کنید؟ این کار قابل بازگشت نیست!')) {
+      requests = [];
+      localStorage.setItem('requests', JSON.stringify(requests));
+      showToast('تمام درخواست‌ها پاک شدند!', 'error');
+      showPage('home');
+    }
   }
 
   // ورود برنامه‌نویس
@@ -241,24 +278,32 @@
       isDev = true;
       showPage('dev-panel');
     } else {
-      alert('رمز اشتباه است!');
+      showToast('رمز اشتباه است!', 'error');
     }
   }
 
   // ارسال پاسخ
   function replyReq(index) {
     const reply = document.getElementById(`reply-${index}`).value;
-    if (!reply) { alert('لطفا پاسخ را وارد کنید!'); return; }
+    if (!reply) { showToast('لطفا پاسخ را وارد کنید!', 'error'); return; }
     
     requests[index].reply = reply;
     requests[index].status = 'انجام شد';
     localStorage.setItem('requests', JSON.stringify(requests));
-    alert('پاسخ با موفقیت ارسال شد!');
+    showToast('پاسخ با موفقیت ارسال شد!', 'success');
     showPage('dev-panel');
   }
 
-  // شروع
+  // شروع برنامه
   applySettings();
+  
+  // بررسی اینکه آیا داده‌ای از قبل وجود دارد یا خیر
+  if (requests.length > 0) {
+    setTimeout(() => {
+      showToast('اطلاعات قبلی از حافظه بازیابی شد.', 'info');
+    }, 1000);
+  }
+  
   showPage('home');
 </script>
 </body>
