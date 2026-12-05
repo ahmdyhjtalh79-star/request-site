@@ -10,55 +10,41 @@
   @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap');
   * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; margin: 0; padding: 0; }
   body { background: #0d1117; color: #c9d1d9; min-height: 100vh; font-size: 16px; overflow-x: hidden; }
-  
   .hero-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background-image: url('static/a.jpg'); background-size: cover; background-position: center; opacity: 0.4; }
-  
   .top-header { position: fixed; top: 1cm; left: 1cm; right: 1cm; height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-radius: 12px; background: rgba(22, 27, 34, 0.8); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(12px); z-index: 100; flex-wrap: wrap; transition: 0.3s; }
-  
   .nav-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .nav-links a, .btn { text-decoration: none; font-size: 14px; font-weight: 700; padding: 8px 16px; border-radius: 8px; color: #c9d1d9; background: rgba(255,255,255,0.05); cursor: pointer; border: none; transition: 0.2s; display: inline-block; }
   .nav-links a:hover, .btn:hover { background: rgba(255,255,255,0.1); }
-  
   .btn-green { background: #2ea043 !important; color: #fff !important; }
   .btn-green:hover { background: #238636 !important; }
   .btn-danger { background: #da3633 !important; color: #fff !important; }
   .btn-danger:hover { background: #b62324 !important; }
   .btn-red-glow { background: #ff0000 !important; color: #fff !important; box-shadow: 0 0 10px rgba(255,0,0,0.5); border: 1px solid #ff4444; }
   .btn-red-glow:hover { background: #cc0000 !important; box-shadow: 0 0 15px rgba(255,0,0,0.8); }
-
   .content-wrapper { padding: 2.5cm 1cm 1cm 1cm; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
   .glass-card { width: 100%; max-width: 800px; padding: 24px; border-radius: 16px; background: rgba(22, 27, 34, 0.85); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(16px); margin-bottom: 20px; }
-  
   h1 { font-size: 24px; margin-bottom: 20px; text-align: center; }
   input, textarea, select { width: 100%; padding: 12px; margin-bottom: 16px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3); font-size: 14px; background: rgba(0,0,0,0.3); color: inherit; transition: border-color 0.2s; }
   input:focus, textarea:focus { outline: none; border-color: #58a6ff; }
   textarea { resize: vertical; min-height: 100px; }
-  
   .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
   .badge-wait { background: #d29922; color: #fff; }
   .badge-ok { background: #2ea043; color: #fff; }
   .badge-archive { background: #6e7681; color: #fff; }
-  
   .request-item { border-bottom: 1px solid rgba(128,128,128,0.2); padding: 16px 0; }
   .request-item:last-child { border-bottom: none; }
   .reply-box { margin-top: 10px; padding: 12px; border-radius: 8px; background: rgba(88, 166, 255, 0.1); border-right: 3px solid #58a6ff; font-size: 14px; }
-  
   .empty { text-align: center; opacity: 0.6; padding: 20px; }
   label { font-size: 14px; opacity: 0.8; display: block; margin-bottom: 4px; margin-top: 10px; }
-  
   .price-box { text-align: center; padding: 12px; margin-bottom: 15px; background: rgba(88,166,255,0.1); border: 1px solid rgba(88,166,255,0.3); border-radius: 8px; font-size: 15px; transition: 0.3s; }
-
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 12px 24px; border-radius: 8px; color: #fff; font-weight: bold; z-index: 1000; opacity: 0; transition: opacity 0.3s, bottom 0.3s; pointer-events: none; width: 90%; max-width: 400px; text-align: center; }
   .toast.show { opacity: 1; bottom: 40px; }
   .toast-success { background: #2ea043; }
   .toast-info { background: #58a6ff; color: #000; }
   .toast-error { background: #da3633; }
-
   .user-info-bar { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.2); padding: 5px 15px; border-radius: 20px; font-size: 14px; }
   .user-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid #58a6ff; }
-
   .menu-toggle { display: none; font-size: 24px; cursor: pointer; background: none; border: none; color: inherit; }
-
   @media (max-width: 768px) {
     .top-header { top: 10px; left: 10px; right: 10px; height: auto; min-height: 60px; flex-direction: row; padding: 10px 15px; }
     .menu-toggle { display: block; }
@@ -80,7 +66,6 @@
 </head>
 <body>
   <div class="hero-bg"></div>
-  
   <header class="top-header">
     <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
       <div style="font-weight: bold; font-size: 18px;">📋 درخواست‌ها</div>
@@ -94,15 +79,13 @@
       <div id="auth-links" style="display: contents;"></div>
     </div>
   </header>
-
   <div class="content-wrapper">
     <div class="glass-card" id="page-content"></div>
   </div>
-
   <div id="toast" class="toast"></div>
 
 <script>
-  // ========== Firebase Config ==========
+  // ===== Firebase Config =====
   const firebaseConfig = {
     apiKey: "YOUR_API_KEY",
     databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
@@ -110,26 +93,31 @@
   };
 
   let db = null;
+  let useCloud = false;
   try {
     firebase.initializeApp(firebaseConfig);
     db = firebase.database();
+    useCloud = true;
   } catch (e) {
-    console.error("Firebase init error:", e);
+    console.warn("Firebase init failed, using localStorage only:", e);
   }
 
-  // ========== دیتابیس محلی ==========
+  // ===== Local data =====
   let users = JSON.parse(localStorage.getItem('users') || '[]');
   let settings = JSON.parse(localStorage.getItem('settings') || '{"theme":"dark","font":"16"}');
   let currentUser = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
   let isDev = false;
 
-  let requests = [];
-  let archive = [];
+  let requests = JSON.parse(localStorage.getItem('requests') || '[]');
+  let archive = JSON.parse(localStorage.getItem('archive') || '[]');
 
-  // ========== توابع کمکی ==========
-  function toggleMenu() {
-    document.getElementById('nav-menu').classList.toggle('active');
+  function persistLocal() {
+    localStorage.setItem('requests', JSON.stringify(requests));
+    localStorage.setItem('archive', JSON.stringify(archive));
   }
+
+  // ===== Helpers =====
+  function toggleMenu() { document.getElementById('nav-menu').classList.toggle('active'); }
 
   function showToast(msg, type = 'success') {
     const toast = document.getElementById('toast');
@@ -171,22 +159,22 @@
 
   function calculatePrice(text) {
     if (!text) return 0;
-    const wordCount = text.trim().split(/\s+/).filter(w => w.length > 0).length;
-    if (wordCount <= 10) return 250000;
-    if (wordCount <= 50) return 100000;
-    if (wordCount <= 100) return 200000;
-    if (wordCount <= 1000) return 2000000;
+    const n = text.trim().split(/\s+/).filter(w => w.length > 0).length;
+    if (n <= 10) return 250000;
+    if (n <= 50) return 100000;
+    if (n <= 100) return 200000;
+    if (n <= 1000) return 2000000;
     return 3000000;
   }
 
   function updatePriceDisplay() {
-    const detailsInput = document.getElementById('req-details');
-    const priceDisplay = document.getElementById('price-display');
-    if (detailsInput && priceDisplay) {
-      const text = detailsInput.value;
+    const d = document.getElementById('req-details');
+    const p = document.getElementById('price-display');
+    if (d && p) {
+      const text = d.value;
       const price = calculatePrice(text);
-      const wordCount = text.trim() ? text.trim().split(/\s+/).filter(w => w.length > 0).length : 0;
-      priceDisplay.innerHTML = `📝 کلمات: <b>${wordCount}</b> | 💰 قیمت: <b>${price.toLocaleString('fa-IR')}</b> تومان`;
+      const n = text.trim() ? text.trim().split(/\s+/).filter(w => w.length > 0).length : 0;
+      p.innerHTML = `📝 کلمات: <b>${n}</b> | 💰 قیمت: <b>${price.toLocaleString('fa-IR')}</b> تومان`;
     }
   }
 
@@ -207,18 +195,16 @@
     `).join('');
   }
 
-  // ========== ناوبری ==========
+  // ===== Pages =====
   function showPage(page) {
     const content = document.getElementById('page-content');
     content.dataset.page = page;
     updateAuthHeader();
 
     if (page === 'home') {
-      content.innerHTML = `
-        <h1>به سایت درخواست‌ها خوش آمدید</h1>
-        <p style="text-align:center; line-height:1.8; opacity:0.8;">اینجا می‌توانید درخواست‌های خود را ثبت کنید و پاسخ برنامه‌نویس را دریافت کنید.</p>
-      `;
-    } 
+      content.innerHTML = `<h1>به سایت درخواست‌ها خوش آمدید</h1>
+        <p style="text-align:center; line-height:1.8; opacity:0.8;">اینجا می‌توانید درخواست‌های خود را ثبت کنید و پاسخ برنامه‌نویس را دریافت کنید.</p>`;
+    }
     else if (page === 'register') {
       content.innerHTML = `
         <h1>👤 ثبت‌نام</h1>
@@ -229,8 +215,7 @@
           <label>عکس پروفایل (لینک اینترنتی - اختیاری):</label>
           <input type="url" id="reg-photo" placeholder="آدرس عکس (URL)">
           <button class="btn btn-green" type="submit" style="width:100%; padding:12px;">ثبت‌نام</button>
-        </form>
-      `;
+        </form>`;
     }
     else if (page === 'login') {
       content.innerHTML = `
@@ -239,8 +224,7 @@
           <input type="email" id="log-email" placeholder="ایمیل" required>
           <input type="password" id="log-pass" placeholder="رمز عبور" required>
           <button class="btn btn-green" type="submit" style="width:100%; padding:12px;">ورود به حساب</button>
-        </form>
-      `;
+        </form>`;
     }
     else if (page === 'submit') {
       if (!currentUser) { showToast('ابتدا وارد شوید!', 'error'); showPage('login'); return; }
@@ -252,14 +236,13 @@
           <textarea id="req-details" placeholder="جزئیات درخواست..." required oninput="updatePriceDisplay()"></textarea>
           <div id="price-display" class="price-box"></div>
           <button class="btn btn-green" type="submit" style="width:100%; padding:12px;">ارسال درخواست</button>
-        </form>
-      `;
+        </form>`;
       setTimeout(updatePriceDisplay, 0);
-    } 
+    }
     else if (page === 'my-req') {
       if (!currentUser) { showToast('ابتدا وارد شوید!', 'error'); showPage('login'); return; }
-      const myRequests = requests.filter(r => r.userEmail === currentUser.email);
-      content.innerHTML = `<h1>📋 درخواست‌های من</h1>` + renderRequests(myRequests);
+      const mine = requests.filter(r => r.userEmail === currentUser.email);
+      content.innerHTML = `<h1>📋 درخواست‌های من</h1>` + renderRequests(mine);
     }
     else if (page === 'archive') {
       content.innerHTML = `<h1>🗄️ بایگانی درخواست‌ها</h1>
@@ -283,15 +266,13 @@
         <button class="btn btn-green" onclick="saveSettings()" style="width:100%; padding:12px; margin-top:10px;">ذخیره تنظیمات</button>
         <hr style="border-color:rgba(255,255,255,0.1); margin:30px 0;">
         <h2 style="font-size:18px; color:#ff4444; margin-bottom:15px;">منطقه خطر</h2>
-        <button class="btn btn-danger" onclick="clearAllStorage()" style="width:100%; padding:12px;">🗑️ پاک کردن تمام داده‌ها</button>
-      `;
+        <button class="btn btn-danger" onclick="clearAllStorage()" style="width:100%; padding:12px;">🗑️ پاک کردن تمام داده‌ها</button>`;
     }
     else if (page === 'dev-login') {
       content.innerHTML = `
         <h1 style="color:#ff4444;">🔐 ورود برنامه‌نویس</h1>
         <input type="password" id="dev-pass" placeholder="رمز عبور ویژه">
-        <button class="btn btn-red-glow" onclick="checkDev()" style="width:100%; padding:12px;">ورود به پنل</button>
-      `;
+        <button class="btn btn-red-glow" onclick="checkDev()" style="width:100%; padding:12px;">ورود به پنل</button>`;
     }
     else if (page === 'dev-panel' && isDev) {
       let html = `<h1 style="color:#ff4444;">💻 پنل برنامه‌نویس</h1>`;
@@ -309,7 +290,6 @@
           <button class="btn btn-red-glow" onclick="replyReq('${r.id}', 'requests')" style="width:100%;">📤 ارسال پاسخ</button>
         </div>`;
       });
-
       html += `<h2 style="font-size:18px; color:#6e7681; margin:30px 0 10px;">🗄️ بایگانی</h2>`;
       if (archive.length === 0) html += `<p class="empty">بایگانی خالی است.</p>`;
       archive.forEach((r) => {
@@ -328,7 +308,7 @@
     }
   }
 
-  // ========== ثبت‌نام / ورود / خروج ==========
+  // ===== Auth =====
   function handleRegister(e) {
     e.preventDefault();
     const name = document.getElementById('reg-name').value;
@@ -368,7 +348,7 @@
     showPage('home');
   }
 
-  // ========== ثبت درخواست (Firebase) ==========
+  // ===== Add request =====
   function addRequest(e) {
     e.preventDefault();
     if (!currentUser) { showToast('ابتدا وارد شوید!', 'error'); return; }
@@ -377,25 +357,46 @@
     const details = document.getElementById('req-details').value;
     const date = new Date().toLocaleString('fa-IR');
     const price = calculatePrice(details);
-    db.ref('requests').push({
-      title, address, details, status: 'در انتظار', reply: '', date, price,
-      userEmail: currentUser.email, userName: currentUser.name
-    }).then(() => {
-      showToast('درخواست ثبت شد!', 'success');
+    const newReq = { title, address, details, status: 'در انتظار', reply: '', date, price,
+                     userEmail: currentUser.email, userName: currentUser.name };
+
+    if (useCloud && db) {
+      db.ref('requests').push(newReq)
+        .then(() => { showToast('درخواست ثبت شد!', 'success'); showPage('my-req'); })
+        .catch(err => showToast('خطای Firebase: ' + err.message, 'error'));
+    } else {
+      newReq.id = 'local-' + Date.now();
+      requests.unshift(newReq);
+      persistLocal();
+      showToast('درخواست ثبت شد (محلی)!', 'success');
       showPage('my-req');
-    }).catch(err => showToast('خطا: ' + err.message, 'error'));
+    }
   }
 
-  // ========== پاسخ (Firebase) ==========
+  // ===== Reply =====
   function replyReq(key, path) {
-    const reply = document.getElementById(`reply-${key}`).value;
+    const input = document.getElementById(`reply-${key}`);
+    if (!input) { showToast('ورودی پاسخ پیدا نشد!', 'error'); return; }
+    const reply = input.value.trim();
     if (!reply) { showToast('پاسخ را وارد کنید!', 'error'); return; }
-    db.ref(`${path}/${key}`).update({ reply, status: 'انجام شد' })
-      .then(() => showToast('پاسخ ارسال شد!', 'success'))
-      .catch(err => showToast('خطا: ' + err.message, 'error'));
+
+    if (useCloud && db) {
+      db.ref(`${path}/${key}`).update({ reply, status: 'انجام شد' })
+        .then(() => showToast('پاسخ ارسال شد!', 'success'))
+        .catch(err => showToast('خطای Firebase: ' + err.message, 'error'));
+    } else {
+      const arr = path === 'archive' ? archive : requests;
+      const idx = arr.findIndex(x => x.id === key);
+      if (idx === -1) { showToast('درخواست پیدا نشد!', 'error'); return; }
+      arr[idx].reply = reply;
+      arr[idx].status = 'انجام شد';
+      persistLocal();
+      showToast('پاسخ ارسال شد (محلی)!', 'success');
+      showPage('dev-panel');
+    }
   }
 
-  // ========== تنظیمات ==========
+  // ===== Settings =====
   function saveSettings() {
     settings.theme = document.getElementById('set-theme').value;
     settings.font = document.getElementById('set-font').value;
@@ -422,22 +423,27 @@
     }
   }
 
-  // ========== شروع (بعد از آماده شدن DOM) ==========
+  // ===== Start =====
   document.addEventListener('DOMContentLoaded', () => {
-    // گوش دادن به تغییرات Firebase
-    if (db) {
+    if (useCloud && db) {
       db.ref('requests').on('value', (snapshot) => {
         const data = snapshot.val();
         requests = data ? Object.entries(data).map(([id, val]) => ({ id, ...val })) : [];
-        const currentPage = document.getElementById('page-content').dataset.page;
-        if (currentPage === 'my-req' || currentPage === 'dev-panel') showPage(currentPage);
+        const cur = document.getElementById('page-content').dataset.page;
+        if (cur === 'my-req' || cur === 'dev-panel') showPage(cur);
+      }, (err) => {
+        console.warn('Firebase requests listen error:', err);
+        showToast('اتصال Firebase برقرار نشد؛ حالت محلی فعال است.', 'info');
+        useCloud = false;
       });
 
       db.ref('archive').on('value', (snapshot) => {
         const data = snapshot.val();
         archive = data ? Object.entries(data).map(([id, val]) => ({ id, ...val })) : [];
-        const currentPage = document.getElementById('page-content').dataset.page;
-        if (currentPage === 'archive' || currentPage === 'dev-panel') showPage(currentPage);
+        const cur = document.getElementById('page-content').dataset.page;
+        if (cur === 'archive' || cur === 'dev-panel') showPage(cur);
+      }, (err) => {
+        console.warn('Firebase archive listen error:', err);
       });
     }
 
