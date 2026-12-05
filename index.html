@@ -43,6 +43,9 @@
   
   .empty { text-align: center; opacity: 0.6; padding: 20px; }
   label { font-size: 14px; opacity: 0.8; display: block; margin-bottom: 4px; margin-top: 10px; }
+  
+  /* باکس نمایش قیمت */
+  .price-box { text-align: center; padding: 12px; margin-bottom: 15px; background: rgba(88,166,255,0.1); border: 1px solid rgba(88,166,255,0.3); border-radius: 8px; font-size: 15px; transition: 0.3s; }
 </style>
 </head>
 <body>
@@ -83,6 +86,31 @@
     }
   }
 
+  // محاسبه قیمت بر اساس تعداد کلمات
+  function calculatePrice(text) {
+    if (!text) return 0;
+    // جدا کردن کلمات با فاصله
+    const wordCount = text.trim().split(/\s+/).filter(word => word.length > 0).length;
+    
+    if (wordCount <= 10) return 30000;
+    if (wordCount <= 50) return 100000;
+    if (wordCount <= 100) return 200000;
+    if (wordCount <= 1000) return 2000000;
+    return 3000000; // 1500 به بالا
+  }
+
+  // آپدیت نمایش قیمت
+  function updatePriceDisplay() {
+    const detailsInput = document.getElementById('req-details');
+    const priceDisplay = document.getElementById('price-display');
+    if (detailsInput && priceDisplay) {
+        const text = detailsInput.value;
+        const price = calculatePrice(text);
+        const wordCount = text.trim() ? text.trim().split(/\s+/).filter(w => w.length > 0).length : 0;
+        priceDisplay.innerHTML = `📝 تعداد کلمات: <b>${wordCount}</b> | 💰 قیمت تخمینی: <b>${price.toLocaleString('fa-IR')}</b> تومان`;
+    }
+  }
+
   // ناوبری بین صفحات
   function showPage(page) {
     const content = document.getElementById('page-content');
@@ -99,10 +127,12 @@
         <form onsubmit="addRequest(event)">
           <input type="text" id="req-title" placeholder="عنوان درخواست" required>
           <input type="text" id="req-address" placeholder="آدرس" required>
-          <textarea id="req-details" placeholder="جزئیات درخواست..." required></textarea>
+          <textarea id="req-details" placeholder="جزئیات درخواست..." required oninput="updatePriceDisplay()"></textarea>
+          <div id="price-display" class="price-box"></div>
           <button class="btn btn-green" type="submit" style="width:100%; padding:12px;">ارسال درخواست</button>
         </form>
       `;
+      setTimeout(updatePriceDisplay, 0);
     } 
     else if (page === 'my-req') {
       let html = `<h1>📋 درخواست‌های شما</h1>`;
@@ -114,6 +144,7 @@
           <h3>${r.title}</h3>
           <p>📍 <b>آدرس:</b> ${r.address}</p>
           <p>📝 <b>جزئیات:</b> ${r.details}</p>
+          <p>💰 <b>قیمت تخمینی:</b> ${r.price ? r.price.toLocaleString('fa-IR') : 0} تومان</p>
           <small style="opacity:0.6;">🕒 ${r.date}</small>
           ${r.reply ? `<div class="reply-box">📩 <b>پاسخ برنامه‌نویس:</b><br>${r.reply}</div>` : ''}
         </div>`;
@@ -130,6 +161,7 @@
           <h3>${r.title}</h3>
           <p>📍 <b>آدرس:</b> ${r.address}</p>
           <p>📝 <b>جزئیات:</b> ${r.details}</p>
+          <p>💰 <b>قیمت تخمینی:</b> ${r.price ? r.price.toLocaleString('fa-IR') : 0} تومان</p>
           ${r.reply ? `<div class="reply-box">📩 <b>پاسخ برنامه‌نویس:</b><br>${r.reply}</div>` : ''}
         </div>`;
       });
@@ -169,6 +201,7 @@
           <h3>${r.title}</h3>
           <p>📍 <b>آدرس:</b> ${r.address}</p>
           <p>📝 <b>جزئیات:</b> ${r.details}</p>
+          <p>💰 <b>قیمت تخمینی:</b> ${r.price ? r.price.toLocaleString('fa-IR') : 0} تومان</p>
           <input type="text" id="reply-${i}" placeholder="پاسخ یا آدرس خود را اینجا بنویسید..." value="${r.reply || ''}" style="margin-top:10px; border-color:#ff4444;">
           <button class="btn btn-red-glow" onclick="replyReq(${i})" style="width:100%;">📤 ارسال پاسخ</button>
         </div>`;
@@ -184,8 +217,9 @@
     const address = document.getElementById('req-address').value;
     const details = document.getElementById('req-details').value;
     const date = new Date().toLocaleString('fa-IR');
+    const price = calculatePrice(details); // 👈 محاسبه قیمت
     
-    requests.unshift({ title, address, details, status: 'در انتظار', reply: '', date });
+    requests.unshift({ title, address, details, status: 'در انتظار', reply: '', date, price });
     localStorage.setItem('requests', JSON.stringify(requests));
     alert('درخواست شما با موفقیت ثبت شد!');
     showPage('my-req');
