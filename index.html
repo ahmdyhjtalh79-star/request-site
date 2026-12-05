@@ -102,15 +102,20 @@
   <div id="toast" class="toast"></div>
 
 <script>
-  // ========== تنظیمات Firebase ==========
-  // ⚠️ این بخش را با firebaseConfig خودتان جایگزین کنید
+  // ========== Firebase Config ==========
   const firebaseConfig = {
     apiKey: "YOUR_API_KEY",
     databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
     projectId: "YOUR_PROJECT_ID"
   };
-  firebase.initializeApp(firebaseConfig);
-  const db = firebase.database();
+
+  let db = null;
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+  } catch (e) {
+    console.error("Firebase init error:", e);
+  }
 
   // ========== دیتابیس محلی ==========
   let users = JSON.parse(localStorage.getItem('users') || '[]');
@@ -118,30 +123,8 @@
   let currentUser = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
   let isDev = false;
 
-  // داده‌های Firebase (به صورت زنده به‌روز می‌شوند)
   let requests = [];
   let archive = [];
-
-  // گوش دادن به تغییرات درخواست‌ها
-  db.ref('requests').on('value', (snapshot) => {
-    const data = snapshot.val();
-    requests = data ? Object.entries(data).map(([id, val]) => ({ id, ...val })) : [];
-    // اگر صفحه فعلی درخواست‌های من یا پنل توسعه‌دهنده است، دوباره رندر کن
-    const currentPage = document.getElementById('page-content').dataset.page;
-    if (currentPage === 'my-req' || currentPage === 'dev-panel') {
-      showPage(currentPage);
-    }
-  });
-
-  // گوش دادن به تغییرات بایگانی
-  db.ref('archive').on('value', (snapshot) => {
-    const data = snapshot.val();
-    archive = data ? Object.entries(data).map(([id, val]) => ({ id, ...val })) : [];
-    const currentPage = document.getElementById('page-content').dataset.page;
-    if (currentPage === 'archive' || currentPage === 'dev-panel') {
-      showPage(currentPage);
-    }
-  });
 
   // ========== توابع کمکی ==========
   function toggleMenu() {
@@ -224,7 +207,7 @@
     `).join('');
   }
 
-  // ========== ناوبری صفحات ==========
+  // ========== ناوبری ==========
   function showPage(page) {
     const content = document.getElementById('page-content');
     content.dataset.page = page;
@@ -323,11 +306,11 @@
           <p>📝 <b>جزئیات:</b> ${r.details}</p>
           <p>💰 <b>قیمت:</b> ${r.price ? r.price.toLocaleString('fa-IR') : 0} تومان</p>
           <input type="text" id="reply-${r.id}" placeholder="پاسخ به کاربر..." value="${r.reply || ''}" style="margin-top:10px; border-color:#ff4444;">
-          <button class="btn btn-red-glow" onclick="replyReq('${r.id}', '${r.isArchive ? 'archive' : 'requests'}')" style="width:100%;">📤 ارسال پاسخ</button>
+          <button class="btn btn-red-glow" onclick="replyReq('${r.id}', 'requests')" style="width:100%;">📤 ارسال پاسخ</button>
         </div>`;
       });
 
-      html += `<h2 style="font-size:18px; color:#6e7681; margin:30px 0 10px;">🗄️ بایگانی (قبل از ورود)</h2>`;
+      html += `<h2 style="font-size:18px; color:#6e7681; margin:30px 0 10px;">🗄️ بایگانی</h2>`;
       if (archive.length === 0) html += `<p class="empty">بایگانی خالی است.</p>`;
       archive.forEach((r) => {
         html += `
@@ -385,7 +368,7 @@
     showPage('home');
   }
 
-  // ========== ثبت درخواست در Firebase ==========
+  // ========== ثبت درخواست (Firebase) ==========
   function addRequest(e) {
     e.preventDefault();
     if (!currentUser) { showToast('ابتدا وارد شوید!', 'error'); return; }
@@ -403,7 +386,7 @@
     }).catch(err => showToast('خطا: ' + err.message, 'error'));
   }
 
-  // ========== پاسخ برنامه‌نویس (Firebase) ==========
+  // ========== پاسخ (Firebase) ==========
   function replyReq(key, path) {
     const reply = document.getElementById(`reply-${key}`).value;
     if (!reply) { showToast('پاسخ را وارد کنید!', 'error'); return; }
@@ -439,10 +422,29 @@
     }
   }
 
-  // ========== شروع ==========
-  applySettings();
-  updateAuthHeader();
-  showPage('home');
+  // ========== شروع (بعد از آماده شدن DOM) ==========
+  document.addEventListener('DOMContentLoaded', () => {
+    // گوش دادن به تغییرات Firebase
+    if (db) {
+      db.ref('requests').on('value', (snapshot) => {
+        const data = snapshot.val();
+        requests = data ? Object.entries(data).map(([id, val]) => ({ id, ...val })) : [];
+        const currentPage = document.getElementById('page-content').dataset.page;
+        if (currentPage === 'my-req' || currentPage === 'dev-panel') showPage(currentPage);
+      });
+
+      db.ref('archive').on('value', (snapshot) => {
+        const data = snapshot.val();
+        archive = data ? Object.entries(data).map(([id, val]) => ({ id, ...val })) : [];
+        const currentPage = document.getElementById('page-content').dataset.page;
+        if (currentPage === 'archive' || currentPage === 'dev-panel') showPage(currentPage);
+      });
+    }
+
+    applySettings();
+    updateAuthHeader();
+    showPage('home');
+  });
 </script>
 </body>
 </html>
