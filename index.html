@@ -119,6 +119,16 @@
   // ===== Helpers =====
   function toggleMenu() { document.getElementById('nav-menu').classList.toggle('active'); }
 
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function showToast(msg, type = 'success') {
     const toast = document.getElementById('toast');
     toast.textContent = msg;
@@ -140,9 +150,11 @@
   function updateAuthHeader() {
     const authLinks = document.getElementById('auth-links');
     if (currentUser) {
-      const avatar = currentUser.photo ? `<img src="${currentUser.photo}" class="user-avatar">` : `<div class="user-avatar" style="background:#58a6ff;display:flex;justify-content:center;align-items:center;color:white;">?</div>`;
+      const avatar = currentUser.photo
+        ? `<img src="${escapeHtml(currentUser.photo)}" class="user-avatar" onerror="this.style.display='none'">`
+        : `<div class="user-avatar" style="background:#58a6ff;display:flex;justify-content:center;align-items:center;color:white;">?</div>`;
       authLinks.innerHTML = `
-        <div class="user-info-bar">${avatar} <span>${currentUser.name}</span></div>
+        <div class="user-info-bar">${avatar} <span>${escapeHtml(currentUser.name)}</span></div>
         <a href="#" class="btn-danger" onclick="logout(); toggleMenu()">🚪 خروج</a>
         <a href="#" onclick="showPage('settings'); toggleMenu()">⚙️ تنظیمات</a>
         <a href="#" class="btn-red-glow" onclick="showPage('dev-login'); toggleMenu()">💻 برنامه‌نویس</a>
@@ -182,15 +194,15 @@
     if (list.length === 0) return `<p class="empty">${isArchive ? 'بایگانی خالی است.' : 'هنوز درخواستی ثبت نشده.'}</p>`;
     return list.map(r => `
       <div class="request-item" style="${isArchive ? 'border-right:4px solid #6e7681; padding-right:10px;' : ''}">
-        <span class="badge ${isArchive ? 'badge-archive' : (r.status === 'انجام شد' ? 'badge-ok' : 'badge-wait')}">${isArchive ? '🗄️ بایگانی' : r.status}</span>
-        <h3>${r.title}</h3>
-        <p>📍 <b>آدرس:</b> ${r.address}</p>
-        <p>📝 <b>جزئیات:</b> ${r.details}</p>
-        <p>💰 <b>قیمت:</b> ${r.price ? r.price.toLocaleString('fa-IR') : 0} تومان</p>
-        ${r.userName ? `<p>👤 <b>کاربر:</b> ${r.userName} ${r.userEmail ? `(${r.userEmail})` : ''}</p>` : ''}
-        ${r.guestName ? `<p>👤 <b>مهمان:</b> ${r.guestName}</p>` : ''}
-        <small style="opacity:0.6;">🕒 ${r.date}</small>
-        ${r.reply ? `<div class="reply-box">📩 <b>پاسخ برنامه‌نویس:</b><br>${r.reply}</div>` : ''}
+        <span class="badge ${isArchive ? 'badge-archive' : (r.status === 'انجام شد' ? 'badge-ok' : 'badge-wait')}">${isArchive ? '🗄️ بایگانی' : escapeHtml(r.status || 'در انتظار')}</span>
+        <h3>${escapeHtml(r.title)}</h3>
+        <p>📍 <b>آدرس:</b> ${escapeHtml(r.address)}</p>
+        <p>📝 <b>جزئیات:</b> ${escapeHtml(r.details)}</p>
+        <p>💰 <b>قیمت:</b> ${r.price ? Number(r.price).toLocaleString('fa-IR') : 0} تومان</p>
+        ${r.userName ? `<p>👤 <b>کاربر:</b> ${escapeHtml(r.userName)} ${r.userEmail ? `(${escapeHtml(r.userEmail)})` : ''}</p>` : ''}
+        ${r.guestName ? `<p>👤 <b>مهمان:</b> ${escapeHtml(r.guestName)}</p>` : ''}
+        <small style="opacity:0.6;">🕒 ${escapeHtml(r.date)}</small>
+        ${r.reply ? `<div class="reply-box">📩 <b>پاسخ برنامه‌نویس:</b><br>${escapeHtml(r.reply).replace(/\n/g, '<br>')}</div>` : ''}
       </div>
     `).join('');
   }
@@ -279,29 +291,31 @@
       html += `<h2 style="font-size:18px; color:#58a6ff; margin:20px 0 10px;">📋 درخواست‌های فعال</h2>`;
       if (requests.length === 0) html += `<p class="empty">درخواستی وجود ندارد.</p>`;
       requests.forEach((r) => {
+        const key = escapeHtml(r.id);
         html += `
         <div class="request-item" style="border-right:4px solid #ff4444; padding-right:10px;">
-          <div style="font-size:12px; color:#58a6ff; margin-bottom:5px;">👤 ${r.userName} (${r.userEmail})</div>
-          <h3>${r.title}</h3>
-          <p>📍 <b>آدرس:</b> ${r.address}</p>
-          <p>📝 <b>جزئیات:</b> ${r.details}</p>
-          <p>💰 <b>قیمت:</b> ${r.price ? r.price.toLocaleString('fa-IR') : 0} تومان</p>
-          <input type="text" id="reply-${r.id}" placeholder="پاسخ به کاربر..." value="${r.reply || ''}" style="margin-top:10px; border-color:#ff4444;">
-          <button class="btn btn-red-glow" onclick="replyReq('${r.id}', 'requests')" style="width:100%;">📤 ارسال پاسخ</button>
+          <div style="font-size:12px; color:#58a6ff; margin-bottom:5px;">👤 ${escapeHtml(r.userName || 'نامشخص')} (${escapeHtml(r.userEmail || '')})</div>
+          <h3>${escapeHtml(r.title)}</h3>
+          <p>📍 <b>آدرس:</b> ${escapeHtml(r.address)}</p>
+          <p>📝 <b>جزئیات:</b> ${escapeHtml(r.details)}</p>
+          <p>💰 <b>قیمت:</b> ${r.price ? Number(r.price).toLocaleString('fa-IR') : 0} تومان</p>
+          <input type="text" id="reply-${key}" placeholder="پاسخ به کاربر..." value="${escapeHtml(r.reply || '')}" style="margin-top:10px; border-color:#ff4444;">
+          <button class="btn btn-red-glow" onclick="replyReq('${key}', 'requests')" style="width:100%;">📤 ارسال پاسخ</button>
         </div>`;
       });
       html += `<h2 style="font-size:18px; color:#6e7681; margin:30px 0 10px;">🗄️ بایگانی</h2>`;
       if (archive.length === 0) html += `<p class="empty">بایگانی خالی است.</p>`;
       archive.forEach((r) => {
+        const key = escapeHtml(r.id);
         html += `
         <div class="request-item" style="border-right:4px solid #6e7681; padding-right:10px;">
-          <div style="font-size:12px; color:#6e7681; margin-bottom:5px;">👤 مهمان: ${r.guestName || 'ناشناس'}</div>
-          <h3>${r.title}</h3>
-          <p>📍 <b>آدرس:</b> ${r.address}</p>
-          <p>📝 <b>جزئیات:</b> ${r.details}</p>
-          <p>💰 <b>قیمت:</b> ${r.price ? r.price.toLocaleString('fa-IR') : 0} تومان</p>
-          <input type="text" id="reply-${r.id}" placeholder="پاسخ به مهمان..." value="${r.reply || ''}" style="margin-top:10px; border-color:#6e7681;">
-          <button class="btn" onclick="replyReq('${r.id}', 'archive')" style="width:100%; background:#6e7681 !important; color:#fff !important;">📤 ارسال پاسخ</button>
+          <div style="font-size:12px; color:#6e7681; margin-bottom:5px;">👤 مهمان: ${escapeHtml(r.guestName || 'ناشناس')}</div>
+          <h3>${escapeHtml(r.title)}</h3>
+          <p>📍 <b>آدرس:</b> ${escapeHtml(r.address)}</p>
+          <p>📝 <b>جزئیات:</b> ${escapeHtml(r.details)}</p>
+          <p>💰 <b>قیمت:</b> ${r.price ? Number(r.price).toLocaleString('fa-IR') : 0} تومان</p>
+          <input type="text" id="reply-${key}" placeholder="پاسخ به مهمان..." value="${escapeHtml(r.reply || '')}" style="margin-top:10px; border-color:#6e7681;">
+          <button class="btn" onclick="replyReq('${key}', 'archive')" style="width:100%; background:#6e7681 !important; color:#fff !important;">📤 ارسال پاسخ</button>
         </div>`;
       });
       content.innerHTML = html;
@@ -311,10 +325,10 @@
   // ===== Auth =====
   function handleRegister(e) {
     e.preventDefault();
-    const name = document.getElementById('reg-name').value;
-    const email = document.getElementById('reg-email').value.toLowerCase();
+    const name = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim().toLowerCase();
     const pass = document.getElementById('reg-pass').value;
-    const photo = document.getElementById('reg-photo').value;
+    const photo = document.getElementById('reg-photo').value.trim();
     if (users.find(u => u.email === email)) { showToast('این ایمیل قبلاً ثبت شده!', 'error'); return; }
     const newUser = { name, email, pass, photo };
     users.push(newUser);
@@ -327,7 +341,7 @@
 
   function handleLogin(e) {
     e.preventDefault();
-    const email = document.getElementById('log-email').value.toLowerCase();
+    const email = document.getElementById('log-email').value.trim().toLowerCase();
     const pass = document.getElementById('log-pass').value;
     const user = users.find(u => u.email === email && u.pass === pass);
     if (user) {
@@ -352,9 +366,9 @@
   function addRequest(e) {
     e.preventDefault();
     if (!currentUser) { showToast('ابتدا وارد شوید!', 'error'); return; }
-    const title = document.getElementById('req-title').value;
-    const address = document.getElementById('req-address').value;
-    const details = document.getElementById('req-details').value;
+    const title = document.getElementById('req-title').value.trim();
+    const address = document.getElementById('req-address').value.trim();
+    const details = document.getElementById('req-details').value.trim();
     const date = new Date().toLocaleString('fa-IR');
     const price = calculatePrice(details);
     const newReq = { title, address, details, status: 'در انتظار', reply: '', date, price,
@@ -363,7 +377,14 @@
     if (useCloud && db) {
       db.ref('requests').push(newReq)
         .then(() => { showToast('درخواست ثبت شد!', 'success'); showPage('my-req'); })
-        .catch(err => showToast('خطای Firebase: ' + err.message, 'error'));
+        .catch(err => {
+          showToast('خطای Firebase: ' + err.message, 'error');
+          // fallback to local
+          newReq.id = 'local-' + Date.now();
+          requests.unshift(newReq);
+          persistLocal();
+          showPage('my-req');
+        });
     } else {
       newReq.id = 'local-' + Date.now();
       requests.unshift(newReq);
@@ -373,7 +394,7 @@
     }
   }
 
-  // ===== Reply =====
+  // ===== Reply (FIXED) =====
   function replyReq(key, path) {
     const input = document.getElementById(`reply-${key}`);
     if (!input) { showToast('ورودی پاسخ پیدا نشد!', 'error'); return; }
@@ -382,17 +403,26 @@
 
     if (useCloud && db) {
       db.ref(`${path}/${key}`).update({ reply, status: 'انجام شد' })
-        .then(() => showToast('پاسخ ارسال شد!', 'success'))
+        .then(() => {
+          showToast('پاسخ ارسال شد!', 'success');
+          // لیسنر Firebase به‌طور خودکار UI را به‌روز می‌کند، ولی برای اطمینان:
+          if (document.getElementById('page-content').dataset.page === 'dev-panel') {
+            // کمی صبر می‌کنیم تا لیسنر آپدیت شود
+            setTimeout(() => {
+              if (document.getElementById('page-content').dataset.page === 'dev-panel') showPage('dev-panel');
+            }, 300);
+          }
+        })
         .catch(err => showToast('خطای Firebase: ' + err.message, 'error'));
     } else {
       const arr = path === 'archive' ? archive : requests;
       const idx = arr.findIndex(x => x.id === key);
       if (idx === -1) { showToast('درخواست پیدا نشد!', 'error'); return; }
       arr[idx].reply = reply;
-      arr[idx].status = 'انجام شد';
+      if (path !== 'archive') arr[idx].status = 'انجام شد';
       persistLocal();
       showToast('پاسخ ارسال شد (محلی)!', 'success');
-      showPage('dev-panel');
+      if (document.getElementById('page-content').dataset.page === 'dev-panel') showPage('dev-panel');
     }
   }
 
