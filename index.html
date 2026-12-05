@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>سایت درخواست‌ها</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap');
   * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; margin: 0; padding: 0; }
   body { background: #0d1117; color: #c9d1d9; min-height: 100vh; font-size: 16px; overflow-x: hidden; }
   
-  /* پس زمینه عکس */
   .hero-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background-image: url('static/a.jpg'); background-size: cover; background-position: center; opacity: 0.4; }
   
-  /* هدر اصلی (دسکتاپ) */
   .top-header { position: fixed; top: 1cm; left: 1cm; right: 1cm; height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-radius: 12px; background: rgba(22, 27, 34, 0.8); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(12px); z-index: 100; flex-wrap: wrap; transition: 0.3s; }
   
   .nav-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -26,7 +26,6 @@
   .btn-red-glow { background: #ff0000 !important; color: #fff !important; box-shadow: 0 0 10px rgba(255,0,0,0.5); border: 1px solid #ff4444; }
   .btn-red-glow:hover { background: #cc0000 !important; box-shadow: 0 0 15px rgba(255,0,0,0.8); }
 
-  /* محتوای اصلی */
   .content-wrapper { padding: 2.5cm 1cm 1cm 1cm; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
   .glass-card { width: 100%; max-width: 800px; padding: 24px; border-radius: 16px; background: rgba(22, 27, 34, 0.85); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(16px); margin-bottom: 20px; }
   
@@ -58,39 +57,21 @@
   .user-info-bar { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.2); padding: 5px 15px; border-radius: 20px; font-size: 14px; }
   .user-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid #58a6ff; }
 
-  /* منوی همبرگری مخصوص موبایل */
   .menu-toggle { display: none; font-size: 24px; cursor: pointer; background: none; border: none; color: inherit; }
 
-  /* =========================================
-     بخش ریسپانسیو (مخصوص موبایل و تبلت)
-     ========================================= */
   @media (max-width: 768px) {
-    /* هدر توی موبایل */
     .top-header { top: 10px; left: 10px; right: 10px; height: auto; min-height: 60px; flex-direction: row; padding: 10px 15px; }
-    
-    /* نمایش دکمه همبرگری */
     .menu-toggle { display: block; }
-    
-    /* مخفی کردن منوها تا وقتی کلیک نشده */
     .nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; margin-top: 10px; gap: 5px; }
     .nav-links.active { display: flex; }
-    
     .nav-links a, .nav-links .btn { text-align: center; padding: 12px; font-size: 15px; }
-    
-    /* تنظیم فاصله محتوا در موبایل */
     .content-wrapper { padding: 90px 10px 10px 10px; }
     .glass-card { padding: 15px; border-radius: 12px; }
-    
     h1 { font-size: 20px; }
-    
     .user-info-bar { justify-content: center; width: 100%; margin-bottom: 5px; }
-    
-    /* اصلاح نمایش پیام‌ها */
     .request-item { padding: 12px 0; }
     .reply-box { font-size: 13px; }
   }
-
-  /* مخصوص تبلت */
   @media (min-width: 769px) and (max-width: 1024px) {
     .content-wrapper { padding: 2cm 1.5cm 1cm 1.5cm; }
     .glass-card { max-width: 90%; }
@@ -105,8 +86,6 @@
       <div style="font-weight: bold; font-size: 18px;">📋 درخواست‌ها</div>
       <button class="menu-toggle" onclick="toggleMenu()">☰</button>
     </div>
-    
-    <!-- این بخش منوهاست که در موبایل مخفی میشه -->
     <div class="nav-links" id="nav-menu">
       <a href="#" onclick="showPage('home'); toggleMenu()">🏠 خانه</a>
       <a href="#" onclick="showPage('submit'); toggleMenu()">📝 ثبت درخواست</a>
@@ -123,15 +102,48 @@
   <div id="toast" class="toast"></div>
 
 <script>
-  // ==== مدیریت دیتابیس محلی ====
+  // ========== تنظیمات Firebase ==========
+  // ⚠️ این بخش را با firebaseConfig خودتان جایگزین کنید
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+    projectId: "YOUR_PROJECT_ID"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  // ========== دیتابیس محلی ==========
   let users = JSON.parse(localStorage.getItem('users') || '[]');
-  let requests = JSON.parse(localStorage.getItem('requests') || '[]');
-  let archive = JSON.parse(localStorage.getItem('archive') || '[]');
   let settings = JSON.parse(localStorage.getItem('settings') || '{"theme":"dark","font":"16"}');
   let currentUser = JSON.parse(sessionStorage.getItem('currentUser') || 'null');
   let isDev = false;
 
-  // ==== توابع کمکی ====
+  // داده‌های Firebase (به صورت زنده به‌روز می‌شوند)
+  let requests = [];
+  let archive = [];
+
+  // گوش دادن به تغییرات درخواست‌ها
+  db.ref('requests').on('value', (snapshot) => {
+    const data = snapshot.val();
+    requests = data ? Object.entries(data).map(([id, val]) => ({ id, ...val })) : [];
+    // اگر صفحه فعلی درخواست‌های من یا پنل توسعه‌دهنده است، دوباره رندر کن
+    const currentPage = document.getElementById('page-content').dataset.page;
+    if (currentPage === 'my-req' || currentPage === 'dev-panel') {
+      showPage(currentPage);
+    }
+  });
+
+  // گوش دادن به تغییرات بایگانی
+  db.ref('archive').on('value', (snapshot) => {
+    const data = snapshot.val();
+    archive = data ? Object.entries(data).map(([id, val]) => ({ id, ...val })) : [];
+    const currentPage = document.getElementById('page-content').dataset.page;
+    if (currentPage === 'archive' || currentPage === 'dev-panel') {
+      showPage(currentPage);
+    }
+  });
+
+  // ========== توابع کمکی ==========
   function toggleMenu() {
     document.getElementById('nav-menu').classList.toggle('active');
   }
@@ -159,9 +171,7 @@
     if (currentUser) {
       const avatar = currentUser.photo ? `<img src="${currentUser.photo}" class="user-avatar">` : `<div class="user-avatar" style="background:#58a6ff;display:flex;justify-content:center;align-items:center;color:white;">?</div>`;
       authLinks.innerHTML = `
-        <div class="user-info-bar">
-          ${avatar} <span>${currentUser.name}</span>
-        </div>
+        <div class="user-info-bar">${avatar} <span>${currentUser.name}</span></div>
         <a href="#" class="btn-danger" onclick="logout(); toggleMenu()">🚪 خروج</a>
         <a href="#" onclick="showPage('settings'); toggleMenu()">⚙️ تنظیمات</a>
         <a href="#" class="btn-red-glow" onclick="showPage('dev-login'); toggleMenu()">💻 برنامه‌نویس</a>
@@ -176,7 +186,6 @@
     }
   }
 
-  // ==== محاسبه قیمت ====
   function calculatePrice(text) {
     if (!text) return 0;
     const wordCount = text.trim().split(/\s+/).filter(w => w.length > 0).length;
@@ -191,16 +200,34 @@
     const detailsInput = document.getElementById('req-details');
     const priceDisplay = document.getElementById('price-display');
     if (detailsInput && priceDisplay) {
-        const text = detailsInput.value;
-        const price = calculatePrice(text);
-        const wordCount = text.trim() ? text.trim().split(/\s+/).filter(w => w.length > 0).length : 0;
-        priceDisplay.innerHTML = `📝 کلمات: <b>${wordCount}</b> | 💰 قیمت: <b>${price.toLocaleString('fa-IR')}</b> تومان`;
+      const text = detailsInput.value;
+      const price = calculatePrice(text);
+      const wordCount = text.trim() ? text.trim().split(/\s+/).filter(w => w.length > 0).length : 0;
+      priceDisplay.innerHTML = `📝 کلمات: <b>${wordCount}</b> | 💰 قیمت: <b>${price.toLocaleString('fa-IR')}</b> تومان`;
     }
   }
 
-  // ==== ناوبری صفحات ====
+  function renderRequests(list, isArchive = false) {
+    if (list.length === 0) return `<p class="empty">${isArchive ? 'بایگانی خالی است.' : 'هنوز درخواستی ثبت نشده.'}</p>`;
+    return list.map(r => `
+      <div class="request-item" style="${isArchive ? 'border-right:4px solid #6e7681; padding-right:10px;' : ''}">
+        <span class="badge ${isArchive ? 'badge-archive' : (r.status === 'انجام شد' ? 'badge-ok' : 'badge-wait')}">${isArchive ? '🗄️ بایگانی' : r.status}</span>
+        <h3>${r.title}</h3>
+        <p>📍 <b>آدرس:</b> ${r.address}</p>
+        <p>📝 <b>جزئیات:</b> ${r.details}</p>
+        <p>💰 <b>قیمت:</b> ${r.price ? r.price.toLocaleString('fa-IR') : 0} تومان</p>
+        ${r.userName ? `<p>👤 <b>کاربر:</b> ${r.userName} ${r.userEmail ? `(${r.userEmail})` : ''}</p>` : ''}
+        ${r.guestName ? `<p>👤 <b>مهمان:</b> ${r.guestName}</p>` : ''}
+        <small style="opacity:0.6;">🕒 ${r.date}</small>
+        ${r.reply ? `<div class="reply-box">📩 <b>پاسخ برنامه‌نویس:</b><br>${r.reply}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  // ========== ناوبری صفحات ==========
   function showPage(page) {
     const content = document.getElementById('page-content');
+    content.dataset.page = page;
     updateAuthHeader();
 
     if (page === 'home') {
@@ -248,45 +275,12 @@
     } 
     else if (page === 'my-req') {
       if (!currentUser) { showToast('ابتدا وارد شوید!', 'error'); showPage('login'); return; }
-      let myRequests = requests.filter(r => r.userEmail === currentUser.email);
-      let html = `<h1>📋 درخواست‌های من</h1>`;
-      if (myRequests.length === 0) html += `<p class="empty">هنوز درخواستی ثبت نکرده‌اید.</p>`;
-      
-      myRequests.forEach((r) => {
-        html += `
-        <div class="request-item">
-          <span class="badge ${r.status === 'انجام شد' ? 'badge-ok' : 'badge-wait'}">${r.status}</span>
-          <h3>${r.title}</h3>
-          <p>📍 <b>آدرس:</b> ${r.address}</p>
-          <p>📝 <b>جزئیات:</b> ${r.details}</p>
-          <p>💰 <b>قیمت:</b> ${r.price ? r.price.toLocaleString('fa-IR') : 0} تومان</p>
-          <small style="opacity:0.6;">🕒 ${r.date}</small>
-          ${r.reply ? `<div class="reply-box">📩 <b>پاسخ برنامه‌نویس:</b><br>${r.reply}</div>` : ''}
-        </div>`;
-      });
-      content.innerHTML = html;
+      const myRequests = requests.filter(r => r.userEmail === currentUser.email);
+      content.innerHTML = `<h1>📋 درخواست‌های من</h1>` + renderRequests(myRequests);
     }
     else if (page === 'archive') {
-      let html = `<h1>🗄️ بایگانی درخواست‌ها</h1>`;
-      if (archive.length === 0) {
-        html += `<p class="empty">بایگانی خالی است. درخواست‌های قبل از ورود کاربران اینجا ذخیره می‌شوند.</p>`;
-      } else {
-        html += `<p style="text-align:center; opacity:0.7; margin-bottom:15px;">درخواست‌هایی که قبل از ورود کاربر ثبت شده‌اند:</p>`;
-        archive.forEach((r) => {
-          html += `
-          <div class="request-item" style="border-right:4px solid #6e7681; padding-right:10px;">
-            <span class="badge badge-archive">🗄️ بایگانی شده</span>
-            <h3>${r.title}</h3>
-            <p>📍 <b>آدرس:</b> ${r.address}</p>
-            <p>📝 <b>جزئیات:</b> ${r.details}</p>
-            <p>💰 <b>قیمت:</b> ${r.price ? r.price.toLocaleString('fa-IR') : 0} تومان</p>
-            <p>👤 <b>کاربر مهمان:</b> ${r.guestName || 'ناشناس'}</p>
-            <small style="opacity:0.6;">🕒 ${r.date}</small>
-            ${r.reply ? `<div class="reply-box">📩 <b>پاسخ برنامه‌نویس:</b><br>${r.reply}</div>` : ''}
-          </div>`;
-        });
-      }
-      content.innerHTML = html;
+      content.innerHTML = `<h1>🗄️ بایگانی درخواست‌ها</h1>
+        <p style="text-align:center; opacity:0.7; margin-bottom:15px;">درخواست‌هایی که قبل از ورود کاربر ثبت شده‌اند:</p>` + renderRequests(archive, true);
     }
     else if (page === 'settings') {
       content.innerHTML = `
@@ -304,7 +298,6 @@
           <option value="20" ${settings.font === '20' ? 'selected' : ''}>خیلی بزرگ</option>
         </select>
         <button class="btn btn-green" onclick="saveSettings()" style="width:100%; padding:12px; margin-top:10px;">ذخیره تنظیمات</button>
-        
         <hr style="border-color:rgba(255,255,255,0.1); margin:30px 0;">
         <h2 style="font-size:18px; color:#ff4444; margin-bottom:15px;">منطقه خطر</h2>
         <button class="btn btn-danger" onclick="clearAllStorage()" style="width:100%; padding:12px;">🗑️ پاک کردن تمام داده‌ها</button>
@@ -319,10 +312,9 @@
     }
     else if (page === 'dev-panel' && isDev) {
       let html = `<h1 style="color:#ff4444;">💻 پنل برنامه‌نویس</h1>`;
-      
       html += `<h2 style="font-size:18px; color:#58a6ff; margin:20px 0 10px;">📋 درخواست‌های فعال</h2>`;
       if (requests.length === 0) html += `<p class="empty">درخواستی وجود ندارد.</p>`;
-      requests.forEach((r, i) => {
+      requests.forEach((r) => {
         html += `
         <div class="request-item" style="border-right:4px solid #ff4444; padding-right:10px;">
           <div style="font-size:12px; color:#58a6ff; margin-bottom:5px;">👤 ${r.userName} (${r.userEmail})</div>
@@ -330,14 +322,14 @@
           <p>📍 <b>آدرس:</b> ${r.address}</p>
           <p>📝 <b>جزئیات:</b> ${r.details}</p>
           <p>💰 <b>قیمت:</b> ${r.price ? r.price.toLocaleString('fa-IR') : 0} تومان</p>
-          <input type="text" id="reply-${i}" placeholder="پاسخ به کاربر..." value="${r.reply || ''}" style="margin-top:10px; border-color:#ff4444;">
-          <button class="btn btn-red-glow" onclick="replyReq(${i})" style="width:100%;">📤 ارسال پاسخ</button>
+          <input type="text" id="reply-${r.id}" placeholder="پاسخ به کاربر..." value="${r.reply || ''}" style="margin-top:10px; border-color:#ff4444;">
+          <button class="btn btn-red-glow" onclick="replyReq('${r.id}', '${r.isArchive ? 'archive' : 'requests'}')" style="width:100%;">📤 ارسال پاسخ</button>
         </div>`;
       });
 
       html += `<h2 style="font-size:18px; color:#6e7681; margin:30px 0 10px;">🗄️ بایگانی (قبل از ورود)</h2>`;
       if (archive.length === 0) html += `<p class="empty">بایگانی خالی است.</p>`;
-      archive.forEach((r, i) => {
+      archive.forEach((r) => {
         html += `
         <div class="request-item" style="border-right:4px solid #6e7681; padding-right:10px;">
           <div style="font-size:12px; color:#6e7681; margin-bottom:5px;">👤 مهمان: ${r.guestName || 'ناشناس'}</div>
@@ -345,27 +337,22 @@
           <p>📍 <b>آدرس:</b> ${r.address}</p>
           <p>📝 <b>جزئیات:</b> ${r.details}</p>
           <p>💰 <b>قیمت:</b> ${r.price ? r.price.toLocaleString('fa-IR') : 0} تومان</p>
-          <input type="text" id="archive-reply-${i}" placeholder="پاسخ به مهمان..." value="${r.reply || ''}" style="margin-top:10px; border-color:#6e7681;">
-          <button class="btn" onclick="replyArchiveReq(${i})" style="width:100%; background:#6e7681 !important; color:#fff !important;">📤 ارسال پاسخ</button>
+          <input type="text" id="reply-${r.id}" placeholder="پاسخ به مهمان..." value="${r.reply || ''}" style="margin-top:10px; border-color:#6e7681;">
+          <button class="btn" onclick="replyReq('${r.id}', 'archive')" style="width:100%; background:#6e7681 !important; color:#fff !important;">📤 ارسال پاسخ</button>
         </div>`;
       });
       content.innerHTML = html;
     }
   }
 
-  // ==== ثبت‌نام ====
+  // ========== ثبت‌نام / ورود / خروج ==========
   function handleRegister(e) {
     e.preventDefault();
     const name = document.getElementById('reg-name').value;
     const email = document.getElementById('reg-email').value.toLowerCase();
     const pass = document.getElementById('reg-pass').value;
     const photo = document.getElementById('reg-photo').value;
-
-    if (users.find(u => u.email === email)) {
-      showToast('این ایمیل قبلاً ثبت شده!', 'error');
-      return;
-    }
-
+    if (users.find(u => u.email === email)) { showToast('این ایمیل قبلاً ثبت شده!', 'error'); return; }
     const newUser = { name, email, pass, photo };
     users.push(newUser);
     localStorage.setItem('users', JSON.stringify(users));
@@ -375,12 +362,10 @@
     showPage('home');
   }
 
-  // ==== ورود ====
   function handleLogin(e) {
     e.preventDefault();
     const email = document.getElementById('log-email').value.toLowerCase();
     const pass = document.getElementById('log-pass').value;
-
     const user = users.find(u => u.email === email && u.pass === pass);
     if (user) {
       currentUser = user;
@@ -400,49 +385,34 @@
     showPage('home');
   }
 
-  // ==== ثبت درخواست ====
+  // ========== ثبت درخواست در Firebase ==========
   function addRequest(e) {
     e.preventDefault();
     if (!currentUser) { showToast('ابتدا وارد شوید!', 'error'); return; }
-
     const title = document.getElementById('req-title').value;
     const address = document.getElementById('req-address').value;
     const details = document.getElementById('req-details').value;
     const date = new Date().toLocaleString('fa-IR');
     const price = calculatePrice(details);
-    
-    requests.unshift({ 
+    db.ref('requests').push({
       title, address, details, status: 'در انتظار', reply: '', date, price,
-      userEmail: currentUser.email,
-      userName: currentUser.name
-    });
-    localStorage.setItem('requests', JSON.stringify(requests));
-    showToast('درخواست ثبت شد!', 'success');
-    showPage('my-req');
+      userEmail: currentUser.email, userName: currentUser.name
+    }).then(() => {
+      showToast('درخواست ثبت شد!', 'success');
+      showPage('my-req');
+    }).catch(err => showToast('خطا: ' + err.message, 'error'));
   }
 
-  // ==== پاسخ برنامه‌نویس ====
-  function replyReq(index) {
-    const reply = document.getElementById(`reply-${index}`).value;
+  // ========== پاسخ برنامه‌نویس (Firebase) ==========
+  function replyReq(key, path) {
+    const reply = document.getElementById(`reply-${key}`).value;
     if (!reply) { showToast('پاسخ را وارد کنید!', 'error'); return; }
-    requests[index].reply = reply;
-    requests[index].status = 'انجام شد';
-    localStorage.setItem('requests', JSON.stringify(requests));
-    showToast('پاسخ ارسال شد!', 'success');
-    showPage('dev-panel');
+    db.ref(`${path}/${key}`).update({ reply, status: 'انجام شد' })
+      .then(() => showToast('پاسخ ارسال شد!', 'success'))
+      .catch(err => showToast('خطا: ' + err.message, 'error'));
   }
 
-  // ==== پاسخ به بایگانی ====
-  function replyArchiveReq(index) {
-    const reply = document.getElementById(`archive-reply-${index}`).value;
-    if (!reply) { showToast('پاسخ را وارد کنید!', 'error'); return; }
-    archive[index].reply = reply;
-    localStorage.setItem('archive', JSON.stringify(archive));
-    showToast('پاسخ به بایگانی ارسال شد!', 'success');
-    showPage('dev-panel');
-  }
-
-  // ==== تنظیمات ====
+  // ========== تنظیمات ==========
   function saveSettings() {
     settings.theme = document.getElementById('set-theme').value;
     settings.font = document.getElementById('set-font').value;
@@ -453,7 +423,7 @@
   }
 
   function clearAllStorage() {
-    if (confirm('همه داده‌ها پاک شوند؟')) {
+    if (confirm('همه داده‌های محلی پاک شوند؟ (داده‌های Firebase باقی می‌مانند)')) {
       localStorage.clear();
       sessionStorage.clear();
       location.reload();
@@ -469,7 +439,7 @@
     }
   }
 
-  // ==== شروع ====
+  // ========== شروع ==========
   applySettings();
   updateAuthHeader();
   showPage('home');
