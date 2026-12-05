@@ -7,11 +7,14 @@
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap');
   * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, sans-serif; margin: 0; padding: 0; }
-  body { background: #0d1117; color: #c9d1d9; min-height: 100vh; font-size: 16px; }
+  body { background: #0d1117; color: #c9d1d9; min-height: 100vh; font-size: 16px; overflow-x: hidden; }
   
+  /* پس زمینه عکس */
   .hero-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background-image: url('static/a.jpg'); background-size: cover; background-position: center; opacity: 0.4; }
   
-  .top-header { position: fixed; top: 1cm; left: 1cm; right: 1cm; height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-radius: 12px; background: rgba(22, 27, 34, 0.8); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(12px); z-index: 100; flex-wrap: wrap; }
+  /* هدر اصلی (دسکتاپ) */
+  .top-header { position: fixed; top: 1cm; left: 1cm; right: 1cm; height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-radius: 12px; background: rgba(22, 27, 34, 0.8); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(12px); z-index: 100; flex-wrap: wrap; transition: 0.3s; }
+  
   .nav-links { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .nav-links a, .btn { text-decoration: none; font-size: 14px; font-weight: 700; padding: 8px 16px; border-radius: 8px; color: #c9d1d9; background: rgba(255,255,255,0.05); cursor: pointer; border: none; transition: 0.2s; display: inline-block; }
   .nav-links a:hover, .btn:hover { background: rgba(255,255,255,0.1); }
@@ -23,6 +26,7 @@
   .btn-red-glow { background: #ff0000 !important; color: #fff !important; box-shadow: 0 0 10px rgba(255,0,0,0.5); border: 1px solid #ff4444; }
   .btn-red-glow:hover { background: #cc0000 !important; box-shadow: 0 0 15px rgba(255,0,0,0.8); }
 
+  /* محتوای اصلی */
   .content-wrapper { padding: 2.5cm 1cm 1cm 1cm; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
   .glass-card { width: 100%; max-width: 800px; padding: 24px; border-radius: 16px; background: rgba(22, 27, 34, 0.85); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(16px); margin-bottom: 20px; }
   
@@ -44,7 +48,7 @@
   
   .price-box { text-align: center; padding: 12px; margin-bottom: 15px; background: rgba(88,166,255,0.1); border: 1px solid rgba(88,166,255,0.3); border-radius: 8px; font-size: 15px; transition: 0.3s; }
 
-  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 12px 24px; border-radius: 8px; color: #fff; font-weight: bold; z-index: 1000; opacity: 0; transition: opacity 0.3s, bottom 0.3s; pointer-events: none; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); padding: 12px 24px; border-radius: 8px; color: #fff; font-weight: bold; z-index: 1000; opacity: 0; transition: opacity 0.3s, bottom 0.3s; pointer-events: none; width: 90%; max-width: 400px; text-align: center; }
   .toast.show { opacity: 1; bottom: 40px; }
   .toast-success { background: #2ea043; }
   .toast-info { background: #58a6ff; color: #000; }
@@ -52,19 +56,61 @@
 
   .user-info-bar { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.2); padding: 5px 15px; border-radius: 20px; font-size: 14px; }
   .user-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid #58a6ff; }
+
+  /* منوی همبرگری مخصوص موبایل */
+  .menu-toggle { display: none; font-size: 24px; cursor: pointer; background: none; border: none; color: inherit; }
+
+  /* =========================================
+     بخش ریسپانسیو (مخصوص موبایل و تبلت)
+     ========================================= */
+  @media (max-width: 768px) {
+    /* هدر توی موبایل */
+    .top-header { top: 10px; left: 10px; right: 10px; height: auto; min-height: 60px; flex-direction: row; padding: 10px 15px; }
+    
+    /* نمایش دکمه همبرگری */
+    .menu-toggle { display: block; }
+    
+    /* مخفی کردن منوها تا وقتی کلیک نشده */
+    .nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; margin-top: 10px; gap: 5px; }
+    .nav-links.active { display: flex; }
+    
+    .nav-links a, .nav-links .btn { text-align: center; padding: 12px; font-size: 15px; }
+    
+    /* تنظیم فاصله محتوا در موبایل */
+    .content-wrapper { padding: 90px 10px 10px 10px; }
+    .glass-card { padding: 15px; border-radius: 12px; }
+    
+    h1 { font-size: 20px; }
+    
+    .user-info-bar { justify-content: center; width: 100%; margin-bottom: 5px; }
+    
+    /* اصلاح نمایش پیام‌ها */
+    .request-item { padding: 12px 0; }
+    .reply-box { font-size: 13px; }
+  }
+
+  /* مخصوص تبلت */
+  @media (min-width: 769px) and (max-width: 1024px) {
+    .content-wrapper { padding: 2cm 1.5cm 1cm 1.5cm; }
+    .glass-card { max-width: 90%; }
+  }
 </style>
 </head>
 <body>
   <div class="hero-bg"></div>
   
   <header class="top-header">
-    <div class="nav-links">
-      <a href="#" onclick="showPage('home')">🏠 خانه</a>
-      <a href="#" onclick="showPage('submit')">📝 ثبت درخواست</a>
-      <a href="#" onclick="showPage('my-req')">📋 درخواست‌های من</a>
+    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+      <div style="font-weight: bold; font-size: 18px;">📋 درخواست‌ها</div>
+      <button class="menu-toggle" onclick="toggleMenu()">☰</button>
     </div>
-    <div class="nav-links" id="auth-links">
-      <!-- این بخش با جاوااسکریپت پر می‌شه -->
+    
+    <!-- این بخش منوهاست که در موبایل مخفی میشه -->
+    <div class="nav-links" id="nav-menu">
+      <a href="#" onclick="showPage('home'); toggleMenu()">🏠 خانه</a>
+      <a href="#" onclick="showPage('submit'); toggleMenu()">📝 ثبت درخواست</a>
+      <a href="#" onclick="showPage('my-req'); toggleMenu()">📋 درخواست‌های من</a>
+      <div id="auth-links" style="display: contents;"></div>
     </div>
   </header>
 
@@ -83,6 +129,10 @@
   let isDev = false;
 
   // ==== توابع کمکی ====
+  function toggleMenu() {
+    document.getElementById('nav-menu').classList.toggle('active');
+  }
+
   function showToast(msg, type = 'success') {
     const toast = document.getElementById('toast');
     toast.textContent = msg;
@@ -109,16 +159,16 @@
         <div class="user-info-bar">
           ${avatar} <span>${currentUser.name}</span>
         </div>
-        <a href="#" class="btn-danger" onclick="logout()">🚪 خروج</a>
-        <a href="#" onclick="showPage('settings')">⚙️</a>
-        <a href="#" class="btn-red-glow" onclick="showPage('dev-login')">💻</a>
+        <a href="#" class="btn-danger" onclick="logout(); toggleMenu()">🚪 خروج</a>
+        <a href="#" onclick="showPage('settings'); toggleMenu()">⚙️ تنظیمات</a>
+        <a href="#" class="btn-red-glow" onclick="showPage('dev-login'); toggleMenu()">💻 برنامه‌نویس</a>
       `;
     } else {
       authLinks.innerHTML = `
-        <a href="#" class="btn-green" onclick="showPage('login')">🔐 ورود</a>
-        <a href="#" onclick="showPage('register')">👤 ثبت‌نام</a>
-        <a href="#" onclick="showPage('settings')">⚙️ تنظیمات</a>
-        <a href="#" class="btn-red-glow" onclick="showPage('dev-login')">💻</a>
+        <a href="#" class="btn-green" onclick="showPage('login'); toggleMenu()">🔐 ورود</a>
+        <a href="#" onclick="showPage('register'); toggleMenu()">👤 ثبت‌نام</a>
+        <a href="#" onclick="showPage('settings'); toggleMenu()">⚙️ تنظیمات</a>
+        <a href="#" class="btn-red-glow" onclick="showPage('dev-login'); toggleMenu()">💻 برنامه‌نویس</a>
       `;
     }
   }
@@ -141,14 +191,14 @@
         const text = detailsInput.value;
         const price = calculatePrice(text);
         const wordCount = text.trim() ? text.trim().split(/\s+/).filter(w => w.length > 0).length : 0;
-        priceDisplay.innerHTML = `📝 تعداد کلمات: <b>${wordCount}</b> | 💰 قیمت: <b>${price.toLocaleString('fa-IR')}</b> تومان`;
+        priceDisplay.innerHTML = `📝 کلمات: <b>${wordCount}</b> | 💰 قیمت: <b>${price.toLocaleString('fa-IR')}</b> تومان`;
     }
   }
 
   // ==== ناوبری صفحات ====
   function showPage(page) {
     const content = document.getElementById('page-content');
-    updateAuthHeader(); // همیشه هدر رو آپدیت کن
+    updateAuthHeader();
 
     if (page === 'home') {
       content.innerHTML = `
@@ -163,9 +213,8 @@
           <input type="text" id="reg-name" placeholder="نام کامل (اجباری)" required>
           <input type="email" id="reg-email" placeholder="ایمیل (اجباری)" required>
           <input type="password" id="reg-pass" placeholder="رمز عبور (اجباری)" required>
-          <label>عکس پروفایل (اختیاری - آدرس عکس یا انتخاب فایل):</label>
-          <input type="url" id="reg-photo" placeholder="آدرس اینترنتی عکس (URL)">
-          <small style="opacity:0.6; display:block; margin-bottom:15px;">اگر آدرس عکس ندارید، خالی بگذارید.</small>
+          <label>عکس پروفایل (لینک اینترنتی - اختیاری):</label>
+          <input type="url" id="reg-photo" placeholder="آدرس عکس (URL)">
           <button class="btn btn-green" type="submit" style="width:100%; padding:12px;">ثبت‌نام</button>
         </form>
       `;
@@ -181,7 +230,7 @@
       `;
     }
     else if (page === 'submit') {
-      if (!currentUser) { showToast('برای ثبت درخواست ابتدا وارد شوید!', 'error'); showPage('login'); return; }
+      if (!currentUser) { showToast('ابتدا وارد شوید!', 'error'); showPage('login'); return; }
       content.innerHTML = `
         <h1>📝 ثبت درخواست</h1>
         <form onsubmit="addRequest(event)">
@@ -196,10 +245,7 @@
     } 
     else if (page === 'my-req') {
       if (!currentUser) { showToast('ابتدا وارد شوید!', 'error'); showPage('login'); return; }
-      
-      // فقط درخواست‌های خود کاربر
       let myRequests = requests.filter(r => r.userEmail === currentUser.email);
-      
       let html = `<h1>📋 درخواست‌های من</h1>`;
       if (myRequests.length === 0) html += `<p class="empty">هنوز درخواستی ثبت نکرده‌اید.</p>`;
       
@@ -236,7 +282,7 @@
         
         <hr style="border-color:rgba(255,255,255,0.1); margin:30px 0;">
         <h2 style="font-size:18px; color:#ff4444; margin-bottom:15px;">منطقه خطر</h2>
-        <button class="btn btn-danger" onclick="clearAllStorage()" style="width:100%; padding:12px;">🗑️ پاک کردن تمام داده‌های مرورگر</button>
+        <button class="btn btn-danger" onclick="clearAllStorage()" style="width:100%; padding:12px;">🗑️ پاک کردن تمام داده‌ها</button>
       `;
     }
     else if (page === 'dev-login') {
@@ -247,13 +293,13 @@
       `;
     }
     else if (page === 'dev-panel' && isDev) {
-      let html = `<h1 style="color:#ff4444;">💻 پنل برنامه‌نویس (همه پیام‌ها)</h1>`;
-      if (requests.length === 0) html += `<p class="empty">هیچ درخواستی وجود ندارد.</p>`;
+      let html = `<h1 style="color:#ff4444;">💻 پنل برنامه‌نویس</h1>`;
+      if (requests.length === 0) html += `<p class="empty">درخواستی وجود ندارد.</p>`;
       
       requests.forEach((r, i) => {
         html += `
         <div class="request-item" style="border-right:4px solid #ff4444; padding-right:10px;">
-          <div style="font-size:12px; color:#58a6ff; margin-bottom:5px;">👤 از طرف: ${r.userName} (${r.userEmail})</div>
+          <div style="font-size:12px; color:#58a6ff; margin-bottom:5px;">👤 ${r.userName} (${r.userEmail})</div>
           <h3>${r.title}</h3>
           <p>📍 <b>آدرس:</b> ${r.address}</p>
           <p>📝 <b>جزئیات:</b> ${r.details}</p>
@@ -275,18 +321,16 @@
     const photo = document.getElementById('reg-photo').value;
 
     if (users.find(u => u.email === email)) {
-      showToast('این ایمیل قبلاً ثبت‌نام کرده است!', 'error');
+      showToast('این ایمیل قبلاً ثبت شده!', 'error');
       return;
     }
 
     const newUser = { name, email, pass, photo };
     users.push(newUser);
     localStorage.setItem('users', JSON.stringify(users));
-    
     currentUser = newUser;
     sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
-    
-    showToast('ثبت‌نام با موفقیت انجام شد!', 'success');
+    showToast('ثبت‌نام موفق!', 'success');
     showPage('home');
   }
 
@@ -303,20 +347,19 @@
       showToast(`خوش آمدید ${user.name}!`, 'success');
       showPage('home');
     } else {
-      showToast('ایمیل یا رمز عبور اشتباه است!', 'error');
+      showToast('ایمیل یا رمز اشتباه است!', 'error');
     }
   }
 
-  // ==== خروج ====
   function logout() {
     currentUser = null;
     sessionStorage.removeItem('currentUser');
     isDev = false;
-    showToast('از حساب خود خارج شدید.', 'info');
+    showToast('خارج شدید.', 'info');
     showPage('home');
   }
 
-  // ==== ثبت درخواست (متصل به کاربر) ====
+  // ==== ثبت درخواست ====
   function addRequest(e) {
     e.preventDefault();
     if (!currentUser) { showToast('ابتدا وارد شوید!', 'error'); return; }
@@ -327,15 +370,13 @@
     const date = new Date().toLocaleString('fa-IR');
     const price = calculatePrice(details);
     
-    // ذخیره با مشخصات کاربر
     requests.unshift({ 
       title, address, details, status: 'در انتظار', reply: '', date, price,
       userEmail: currentUser.email,
       userName: currentUser.name
     });
-    
     localStorage.setItem('requests', JSON.stringify(requests));
-    showToast('درخواست شما ثبت شد!', 'success');
+    showToast('درخواست ثبت شد!', 'success');
     showPage('my-req');
   }
 
@@ -343,7 +384,6 @@
   function replyReq(index) {
     const reply = document.getElementById(`reply-${index}`).value;
     if (!reply) { showToast('پاسخ را وارد کنید!', 'error'); return; }
-    
     requests[index].reply = reply;
     requests[index].status = 'انجام شد';
     localStorage.setItem('requests', JSON.stringify(requests));
@@ -362,11 +402,9 @@
   }
 
   function clearAllStorage() {
-    if (confirm('آیا مطمئن هستید؟ تمام کاربران و درخواست‌ها پاک می‌شوند!')) {
+    if (confirm('همه داده‌ها پاک شوند؟')) {
       localStorage.clear();
       sessionStorage.clear();
-      users = []; requests = []; currentUser = null;
-      showToast('تمام داده‌ها پاک شد.', 'error');
       location.reload();
     }
   }
