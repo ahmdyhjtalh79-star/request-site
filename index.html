@@ -177,7 +177,7 @@
   function calculatePrice(text) {
     if (!text) return 0;
     const wordCount = text.trim().split(/\s+/).filter(w => w.length > 0).length;
-    if (wordCount <= 10) return 30000;
+    if (wordCount <= 10) return 250000;
     if (wordCount <= 50) return 100000;
     if (wordCount <= 100) return 200000;
     if (wordCount <= 1000) return 2000000;
